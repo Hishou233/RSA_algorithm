@@ -9,9 +9,9 @@ r=1
 while 1:
     r=dividend%divisor
     print(dividend,divisor,r)
-    dividend=divisor
-    divisor=r
     if r == 0:
         print("餘數為",r)
         break
-print("最大公因數為",dividend)
+    dividend=divisor
+    divisor=r
+print("最大公因數為",divisor)

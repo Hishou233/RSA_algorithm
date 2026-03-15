@@ -1,17 +1,24 @@
-#求最大公因數
-#輾轉相除法(歐基里德原理)
-data = list(map(int, input("輸入兩數:").split()))
+# 求最大公因數
+# 歐幾里得演算法(輾轉相除法)
+def gcd(a, b):
+    while b != 0:
+        a, b = b, a % b  # 同步更新a和b，a變成b，b變成餘數
+    return a  # if b == 0 : a = gcd(a, b)
 
-data = sorted(data) #不必要，因為在迴圈裡會自動交換，放這邊只是好理解
-divisor=data[0]
-dividend=data[1]
-r=1
-while 1:
-    r=dividend%divisor
-    print(dividend,divisor,r)
-    if r == 0:
-        print("餘數為",r)
-        break
-    dividend=divisor
-    divisor=r
-print("最大公因數為",divisor)
+# 練習
+# 透過不斷更新被除數變成除數、除數變成餘數，使得比較過程的被除數和除數不斷減小，當餘數等於0時的除數就是兩數的最大公因數
+def gcd_demo():
+    data = list(map(int, input("輸入兩數:").split()))
+
+    data = sorted(data) # 不必要，因為在迴圈裡會自動交換，放這邊只是好理解
+    divisor=data[0]
+    dividend=data[1]
+    r=1
+    while 1:
+        r=dividend%divisor
+        print(f"{dividend} mod {divisor} = {r}")
+        if r == 0:
+            break
+        dividend=divisor
+        divisor=r
+    print("最大公因數為",divisor)

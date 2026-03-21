@@ -15,40 +15,45 @@ def egcd(a,b):
 
 # ===================================================
 # 個人總結:
-# 歐幾里得演算法是向下操作，而擴充歐幾里得演算法是逆向回推
-# 1. 從gcd=ax+by回推上層，假設上層式子的係數是x1、y1
-# 2. 上層: b * x1 + ( a mod b ) * y1
-# 3. a mod b= a - [a/b] * b ，代入上式
-# 4. ax + by = a * y1 + b * ( x1 - [a/b] * y1 )
-# 5. 對照: x = y1 
-#          y = x1 - [a/b] * y1
+# 輾轉相除法是向下操作，而擴充歐幾里德是逆向回推，把 gcd 變成由原本兩數a、b線性組成
+# 在歐幾里得演算法時向下算，已知 gcd 和過程中產生的所有商
+# 現在想從底層 gcd*1+0*0=gcd，回推到最頂層 ax+by=gcd
+# 從下層回推上層：
+# 1. 假設第二層式子的係數是 x1、y1
+#   -> b*x1+(a mod b)*y1
+# 2. a mod b = a - q * b ，代入上式
+# 3. 整理後得到頂層式子 a * y1 + b * ( x1 - q * y1 )= gcd
+# 4. 對照 ax+by=gcd
+#   -> 上層=下層
+#       x = y1
+#       y = x1 - q * y1
 # ===================================================
 def egcd_demo():
-    data = list(map(int, input("輸入兩數:").split()))
+    a, b = map(int, input("輸入兩數:").split())
     quotients = []
-    a=data[0]
-    b=data[1]
-    a1,b1=a,b
+    history_ab = []
+    a0,b0=a,b
+    
     #歐基里德演算法
-    while 1:
-        r= a % b
-        q = a // b
-        quotients.append(q)
-        print(f"{a} mod {b} = {a % b}")
-        if a % b == 0:
-            print(f"餘數為 {a % b} -> 最大公因數是 {b}") #因為還沒交換所以是b
-            break
-        a=b
-        b=r
+    while b != 0:
+        history_ab.append([a, b])
+        quotients.append(a // b)
+        a, b = b, a % b # 同步更新 a 和 b
+    print(f"餘數為 {b} -> 最大公因數是 {a}")
+    
     #處理商數列表
     quotients.pop()
     quotients.reverse()
+    history_ab.pop()
+    history_ab.reverse()
     print("商數列表:", quotients)
+    print("臨時a、b列表:", history_ab)
     x,y = 0,1
     count = 0
-    for q in quotients:
+    for q, (ai, bi) in zip(quotients, history_ab):
         count += 1
         x,y = y, x - q * y #寫在同一行->同步賦值
-        print(f"處理第{count}個商數 {q} ，得到的係數為: x={x}, y={y}")
-    print(f"最終結果：{a1} * ({x}) + {b1} * ({y}) = {a1*x + b1*y}")
+        print(f"處理第{count}個商數 {q} -> 驗證: {ai} * ({x}) + {bi} * ({y}) = {ai*x + bi*y}")
+    print(f"最終結果：{a0} * ({x}) + {b0} * ({y}) = {a0*x + b0*y}")
+    return a, x, y
 egcd_demo()

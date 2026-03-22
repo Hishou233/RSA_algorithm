@@ -3,8 +3,8 @@ def egcd(a,b):
     """計算最大公因數和貝祖數"""
     quotients = []
     while b != 0:
-        a, b = b, a % b # 同步更新 a 和 b
         quotients.append(a//b)
+        a, b = b, a % b # 同步更新 a 和 b
     quotients.pop()
     quotients.reverse()
     x,y = 0,1
@@ -56,4 +56,7 @@ def egcd_demo():
         print(f"處理第{count}個商數 {q} -> 驗證: {ai} * ({x}) + {bi} * ({y}) = {ai*x + bi*y}")
     print(f"最終結果：{a0} * ({x}) + {b0} * ({y}) = {a0*x + b0*y}")
     return a, x, y
-egcd_demo()
+
+if __name__ == "__main__":
+    print("正在測試 EGCD 函式...")
+    egcd_demo()

@@ -27,3 +27,7 @@ def gcd_demo():
         dividend=divisor
         divisor=r
     print("最大公因數為",divisor)
+    
+if __name__ == "__main__":
+    print("正在測試 GCD 函式...")
+    gcd_demo()

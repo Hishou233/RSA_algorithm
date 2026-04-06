@@ -15,13 +15,13 @@ class RSAContext:
         p = generate_prime(self.bits // 2)
         q = generate_prime(self.bits // 2)
         n = p * q
-        phi_N = (p - 1) * (q - 1)
+        phi_n = (p - 1) * (q - 1)
         e = 65537
-        if gcd(e, phi_N) != 1:
+        if gcd(e, phi_n) != 1:
             e = 3
-            while gcd(e, phi_N) != 1: #如果 3 又和 phi_N 重複就用 5、7
-                e += 2
-        d = mod_inverse(e, phi_N)
+            if gcd(e, phi_n) != 1:
+                e = 17
+        d = mod_inverse(e, phi_n)
         return (e, n), (d, n)
 
     def encrypt_auto_chunks(self, msg_str: str) -> list[int]:
@@ -30,7 +30,7 @@ class RSAContext:
         chunk_size = (self.bits // 8) - 1  # 1 byte = 8 bits，預留 1 byte，確保明文 < n
 
         cipher_blocks = []
-        for i in range(0, len(msg_bytes), chunk_size): # 一次跳一塊chunk
+        for i in range(0, len(msg_bytes), chunk_size): # 一次跳一塊 chunk
             chunk = msg_bytes[i: i + chunk_size]
             m = int.from_bytes(chunk, byteorder='big') # bytes -> int ， byteorder='big'表示第一個 byte 是最高位
             cipher_blocks.append(power(m, self.e, self.n))

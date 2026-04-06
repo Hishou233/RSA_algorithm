@@ -9,17 +9,16 @@ TEST_TEXT = """
 RSA Algorithm Performance Test Data
 =========================================
 [英文測試區塊]
-Cryptography is the practice and study of techniques for secure communication
-in the presence of adversarial behavior.
-RSA (Rivest-Shamir-Adleman) is a public-key cryptosystem that is widely used
-for secure data transmission. In such a cryptosystem, the encryption key is
-public and distinct from the decryption key which is kept secret.
+Cryptography is the study of how to achieve secure communication.
+The RSA encryption algorithm is currently the most influential public-key encryption algorithm and is widely used for secure data transmission.
+It is resistant to all known cryptographic attacks to date.
+In this cryptographic system, the encryption key is public and different from the secret decryption key. (Asymmetric encryption)
 
 [中文測試區塊]
-密碼學是研究如何隱密地傳遞資訊。RSA 加密演算法是目前最有影響力的公鑰加密演算法，
+密碼學是研究如何實現安全通訊的技術。
+RSA 加密演算法是目前最有影響力的公鑰加密演算法，廣泛用於安全資料傳輸。
 它能夠抵抗到目前為止已知的所有密碼攻擊。
-實作 RSA 的核心挑戰在於大數運算與質數測試。
-當訊息長度超過模數 N 時，我們必須採用拆塊加密 (Block Chaining) 的技術。
+在這種密碼系統中，加密金鑰是公開的，並且與保密的解密金鑰不同。（非對稱式加密）
 
 [重複結構測試]
 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz
@@ -32,6 +31,8 @@ The quick brown fox jumps over the lazy dog.
 End of test buffer.
 """.ljust(1024)  # 補齊到 1024 字元
 
+REPEAT = 10
+
 # 把文本拆段進行效能測試
 def benchmark_rsa():
     bit_sizes = [128, 256, 512, 1024, 2048] # 要測試的五種金鑰長度
@@ -41,32 +42,44 @@ def benchmark_rsa():
     results_dec = []
     chunk_counts = []
 
-    print(f"資料量: {len(data_bytes)} bytes\n")
-    print(f"{'Bits':>6} | {'Chunks':>8} | {'Enc Time (s)':>12} | {'Dec Time (s)':>12} | {'Correct':>8}") # :>6 意思是向右靠齊，佔6個字元寬
-    print("-" * 65)
+    print(f"資料量: {len(data_bytes)} bytes，每個 bit size 重複 {REPEAT} 次\n")
+    for bits in bit_sizes:
+        print(f"--- {bits} bits ---")
+        print(f"  {'Run':>4} | {'Chunks':>8} | {'Enc Time (s)':>12} | {'Dec Time (s)':>12} | {'Correct':>8}")
+        print(f"  " + "-" * 55)
 
-    for bits in bit_sizes: # 五種金鑰長度分別執行加解密
-        rsa = RSAContext(bits)
+        enc_times = []
+        dec_times = []
 
-        # 加密耗時
-        t0 = time.perf_counter()
-        cipher_blocks = rsa.encrypt_auto_chunks(TEST_TEXT)
-        enc_time = time.perf_counter() - t0
+        for run in range(1, REPEAT + 1): # 重複測試10次，取得平均值
+            rsa = RSAContext(bits)
 
-        # 解密耗時
-        t0 = time.perf_counter()
-        recovered = rsa.decrypt_auto_chunks(cipher_blocks)
-        dec_time = time.perf_counter() - t0
+            # 加密耗時
+            t0 = time.perf_counter()
+            cipher_blocks = rsa.encrypt_auto_chunks(TEST_TEXT)
+            enc_time = time.perf_counter() - t0
 
-        correct = (recovered == TEST_TEXT) # 比對解密後是否和原文一致
+            # 解密耗時
+            t0 = time.perf_counter()
+            recovered = rsa.decrypt_auto_chunks(cipher_blocks)
+            dec_time = time.perf_counter() - t0
+
+            correct = (recovered == TEST_TEXT) # 比對解密後是否和原文一致
+            
+            # 計算這次產生了幾個 chunk
+            num_chunks = len(cipher_blocks)
+            enc_times.append(enc_time)
+            dec_times.append(dec_time)
+
+            print(f"  {run:4d} | {num_chunks:8d} | {enc_time:12.4f} | {dec_time:12.4f} | {'✓' if correct else '✗':>8}") # :12.4f 表示佔 12 字元寬、小數點後 4 位
+
+        avg_enc = sum(enc_times) / REPEAT
+        avg_dec = sum(dec_times) / REPEAT
+        print(f"  {'avg':>4} | {'':>8} | {avg_enc:12.4f} | {avg_dec:12.4f}\n")
         
-        # 計算這次產生了幾個 chunk
-        num_chunks = len(cipher_blocks)
-        results_enc.append(enc_time)
-        results_dec.append(dec_time)
+        results_enc.append(avg_enc)
+        results_dec.append(avg_dec)
         chunk_counts.append(num_chunks)
-
-        print(f"{bits:6d} | {num_chunks:8d} | {enc_time:12.4f} | {dec_time:12.4f} | {'O' if correct else 'X':>8}") # :12.4f 表示佔 12 字元寬、小數點後 4 位
 
     _plot(bit_sizes, results_enc, results_dec, chunk_counts, len(data_bytes))
 
@@ -89,7 +102,7 @@ def _plot(bit_sizes, results_enc, results_dec, chunk_counts, data_len):
             fontsize=8,
         )
 
-    ax.set_title(f"RSA加密演算法不同金鑰長度之效能分析\n(資料大小:{data_len} bytes)", fontsize=13)
+    ax.set_title(f"RSA加密演算法不同金鑰長度之效能分析\n（資料大小:{data_len} bytes，取10次平均）", fontsize=13)
     ax.set_xlabel("金鑰大小 (bits)", fontsize=11)
     ax.set_ylabel("執行時間 (秒)", fontsize=11)
     ax.set_xticks(bit_sizes)

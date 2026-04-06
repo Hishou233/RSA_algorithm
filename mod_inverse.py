@@ -5,7 +5,7 @@ def mod_inverse(e, phi_n):
     
     Args:
     e (int): 要求模反元素的數
-    phi_n (int): 歐拉函數的值
+    phi_n (int): 尤拉函數的值
     
     Returns:
     int: e 的模反元素 d，使得 (d * e) % phi_n == 1

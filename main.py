@@ -29,7 +29,7 @@ Learning RSA is driving me crazy! Learning RSA is driving me crazy!
 [結尾]
 The quick brown fox jumps over the lazy dog.
 End of test buffer.
-""".ljust(1024)  # 補齊到 1024 字元
+"""
 
 REPEAT = 10
 

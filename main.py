@@ -31,7 +31,7 @@ The quick brown fox jumps over the lazy dog.
 End of test buffer.
 """
 
-REPEAT = 10
+repeat = 10
 
 # 把文本拆段進行效能測試
 def benchmark_rsa():
@@ -42,7 +42,7 @@ def benchmark_rsa():
     results_dec = []
     chunk_counts = []
 
-    print(f"資料量: {len(data_bytes)} bytes，每個 bit size 重複 {REPEAT} 次\n")
+    print(f"資料量: {len(data_bytes)} bytes，每個 bit size 重複 {repeat} 次\n")
     for bits in bit_sizes:
         print(f"--- {bits} bits ---")
         print(f"  {'Run':>4} | {'Chunks':>8} | {'Enc Time (s)':>12} | {'Dec Time (s)':>12} | {'Correct':>8}")
@@ -51,7 +51,7 @@ def benchmark_rsa():
         enc_times = []
         dec_times = []
 
-        for run in range(1, REPEAT + 1): # 重複測試10次，取得平均值
+        for run in range(1, repeat + 1): # 重複測試10次，取得平均值
             rsa = RSAContext(bits)
 
             # 加密耗時
@@ -73,8 +73,8 @@ def benchmark_rsa():
 
             print(f"  {run:4d} | {num_chunks:8d} | {enc_time:12.4f} | {dec_time:12.4f} | {'✓' if correct else '✗':>8}") # :12.4f 表示佔 12 字元寬、小數點後 4 位
 
-        avg_enc = sum(enc_times) / REPEAT
-        avg_dec = sum(dec_times) / REPEAT
+        avg_enc = sum(enc_times) / repeat
+        avg_dec = sum(dec_times) / repeat
         print(f"  {'avg':>4} | {'':>8} | {avg_enc:12.4f} | {avg_dec:12.4f}\n")
         
         results_enc.append(avg_enc)
@@ -83,7 +83,8 @@ def benchmark_rsa():
 
     _plot(bit_sizes, results_enc, results_dec, chunk_counts, len(data_bytes))
 
-
+# 以下這段區域使用 AI 生成的程式碼,學習目標是看懂並確保輸出不會跑版。
+#=====================================================================================
 # 利用 matplotlib 繪製圖表
 def _plot(bit_sizes, results_enc, results_dec, chunk_counts, data_len):
     fig, ax = plt.subplots(figsize=(10, 6)) # 建立一張 10x6 英吋的畫布
@@ -92,7 +93,7 @@ def _plot(bit_sizes, results_enc, results_dec, chunk_counts, data_len):
     ax.plot(bit_sizes, results_dec, marker='s', label='解密時間', color='tomato') # marker='s' 方點
 
     # 在每個點上標註區塊數
-    for i, (bits, enc_t, chunks) in enumerate(zip(bit_sizes, results_enc, chunk_counts)): # 把三個列表打包在一起同步迭代
+    for i, (bits, enc_t, chunks) in enumerate(zip(bit_sizes, results_enc, chunk_counts)): # 把三個列表打包在一起同步迭代（使用 enumerate 就不用再用 counter 自己數）
         ax.annotate(
             f"{chunks} chunks",
             xy=(bits, enc_t),
@@ -114,7 +115,7 @@ def _plot(bit_sizes, results_enc, results_dec, chunk_counts, data_len):
     plt.savefig(out_path, dpi=300)
     print(f"\n圖表已存至 {out_path}")
     plt.show()
-
+#=====================================================================================
 
 if __name__ == "__main__":
     benchmark_rsa()
